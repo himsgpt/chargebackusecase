@@ -1,0 +1,124 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: chargeback_db
+    environment:
+      POSTGRES_DB: chargebackmvp
+      POSTGRES_USER: dev
+      POSTGRES_PASSWORD: dev123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dev -d chargebackmvp"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - chargeback_network
+
+  # Redis (Task Queue & Caching)
+  redis:
+    image: redis:7-alpine
+    container_name: chargeback_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - chargeback_network
+
+  # Backend API (FastAPI)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: chargeback_api
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgresql://dev:dev123@postgres:5432/chargebackmvp
+      - REDIS_URL=redis://redis:6379/0
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - /app/__pycache__
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - chargeback_network
+
+  # Worker (Background Tasks)
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: chargeback_worker
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgresql://dev:dev123@postgres:5432/chargebackmvp
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ./backend:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: python -m arq src.infrastructure.queue.worker.WorkerSettings
+    networks:
+      - chargeback_network
+
+  # Frontend (React + Vite)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: chargeback_ui
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev -- --host
+    networks:
+      - chargeback_network
+
+  # Ollama (Optional - for local LLM)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: chargeback_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - chargeback_network
+    profiles:
+      - local-llm
+
+volumes:
+  postgres_data:
+  redis_data:
+  ollama_data:
+
+networks:
+  chargeback_network:
+    driver: bridge

@@ -1,0 +1,547 @@
+
+
+# 🎯 1. Problem Statement (lock this first)
+
+A chargeback is a payment reversal initiated by the cardholder’s bank (issuing bank) when a customer disputes a transaction — usually for fraud, non-delivery, incorrect charges, or similar reasons. The amount is provisionally credited back to the customer while the dispute is investigated.
+Importantly:
+It’s different from a refund (merchant-initiated).
+It can result in fees and penalties for merchants.
+
+Merchants lose revenue + time due to chargebacks.
+
+Current process is:
+
+* manual
+* slow
+* error-prone
+* inconsistent
+* requires expertise
+
+### Your product:
+
+> Automatically analyze chargebacks, decide fight vs accept, compile evidence, and submit disputes — recovering lost revenue with minimal human work.
+
+### Core success metric:
+
+💰 recovered money per merchant
+
+---
+
+# 📦 2. MVP Scope (VERY important — keep small)
+
+Start with:
+
+✅ Stripe only (first integration)
+✅ Fraud + non-delivery disputes only
+✅ Automated evidence packaging
+✅ Simple dashboard
+
+Ignore everything else.
+
+---
+
+# 🧱 3. System Layers (clean architecture)
+
+```
+[ UI Layer ]
+React + Tailwind dashboard
+
+[ API / App Layer ]
+FastAPI (Python)
+
+[ Agent Layer ]
+LangGraph orchestrator + sub-agents
+
+[ Domain Layer ]
+Dispute, Evidence, Decision, Rules
+
+[ Infrastructure Layer ]
+Stripe API
+Postgres
+Redis
+LLM API
+
+[ Observability ]
+LangSmith + logs + metrics
+```
+
+---
+
+# 🧠 4. Core Domain Objects
+
+You will model:
+
+### Dispute
+
+* id
+* reason
+* amount
+* deadline
+* status
+
+### Transaction
+
+* payment info
+* risk signals
+
+### Evidence
+
+* documents
+* delivery proof
+* logs
+
+### Decision
+
+* fight or accept
+* confidence
+* explanation
+
+---
+
+# 🤖 5. Agent Responsibilities
+
+### Orchestrator Agent
+
+Controls flow
+
+### Sub-agents:
+
+1️⃣ Dispute classifier
+2️⃣ Data gathering agent
+3️⃣ Evidence builder
+4️⃣ Decision agent
+5️⃣ Submission agent
+6️⃣ Outcome tracker
+
+---
+
+# 📊 6. Data Inputs (MVP minimum)
+
+From Stripe:
+
+• transaction
+• dispute reason
+• deadlines
+• amount
+
+From merchant:
+
+• order info
+• shipping proof
+• customer history
+
+---
+
+# 🛠 7. Build Phases (realistic timeline)
+
+---
+
+## 🗓 Week 1 — Foundations
+
+✅ Repo setup
+✅ FastAPI skeleton
+✅ Postgres models
+✅ Stripe API connection
+✅ Basic UI scaffold
+
+---
+
+## 🗓 Week 2 — Agent workflow
+
+✅ LangGraph orchestrator
+✅ Classification agent
+✅ Evidence collection logic
+✅ Decision agent
+✅ Store results
+
+---
+
+## 🗓 Week 3 — Automation
+
+✅ Evidence formatting
+✅ Stripe dispute submission
+✅ Status polling
+✅ Error handling
+
+---
+
+## 🗓 Week 4 — Polish & testing
+
+✅ Traces & logging
+✅ Test scenarios
+✅ Dashboard views
+✅ Edge cases
+
+---
+
+# 🚀 8. Deployment
+
+### MVP infra on Railway:
+
+• API service
+• worker service (agents)
+• Postgres
+• Redis
+
+Hook Stripe webhooks → orchestrator.
+
+---
+
+# 📈 9. Early Go-To-Market
+
+### Offer:
+
+“Free recovery for first 10 disputes”
+
+### Channels:
+
+• Shopify merchants
+• Stripe communities
+• cold outreach
+
+Collect feedback fast.
+
+---
+
+# 💰 10. Monetization
+
+Start with:
+
+• % of recovered amount
+or
+• per dispute
+
+Add subscriptions later.
+
+---
+
+# 🧭 11. When to scale
+
+After:
+
+✔ 5–10 paying merchants
+✔ consistent recoveries
+✔ stable workflows
+
+Then:
+
+• more processors
+• more dispute types
+• enterprise features
+
+---
+
+# 🧠 Final architecture view (simple)
+
+```
+Stripe webhook
+   ↓
+FastAPI endpoint
+   ↓
+LangGraph workflow
+   ↓
+Agents process dispute
+   ↓
+Evidence built
+   ↓
+Submitted to Stripe
+   ↓
+Results stored
+   ↓
+UI shows progress
+```
+
+---
+
+# 🏁 Key principles (follow these and you’ll win)
+
+✅ Narrow scope
+✅ Automate end-to-end
+✅ Measure recovered money
+✅ Improve agents iteratively
+✅ Don’t overbuild infra
+
+---
+
+If you’d like next, I can:
+
+✅ Provide folder structure
+✅ Example LangGraph workflow code
+✅ Database schema
+✅ Stripe dispute field mapping
+✅ Testing framework for agents
+
+Just tell me which part you want to deep dive into first 👇
+
+
+No fluff.
+
+---
+
+# 🎯 1. Problem Statement (lock this first)
+
+Merchants lose revenue + time due to chargebacks.
+
+Current process is:
+
+* manual
+* slow
+* error-prone
+* inconsistent
+* requires expertise
+
+### Your product:
+
+> Automatically analyze chargebacks, decide fight vs accept, compile evidence, and submit disputes — recovering lost revenue with minimal human work.
+
+### Core success metric:
+
+💰 recovered money per merchant
+
+---
+
+# 📦 2. MVP Scope (VERY important — keep small)
+
+Start with:
+
+✅ Stripe only (first integration)
+✅ Fraud + non-delivery disputes only
+✅ Automated evidence packaging
+✅ Simple dashboard
+
+Ignore everything else.
+
+---
+
+# 🧱 3. System Layers (clean architecture)
+
+```
+[ UI Layer ]
+React + Tailwind dashboard
+
+[ API / App Layer ]
+FastAPI (Python)
+
+[ Agent Layer ]
+LangGraph orchestrator + sub-agents
+
+[ Domain Layer ]
+Dispute, Evidence, Decision, Rules
+
+[ Infrastructure Layer ]
+Stripe API
+Postgres
+Redis
+LLM API
+
+[ Observability ]
+LangSmith + logs + metrics
+```
+
+---
+
+# 🧠 4. Core Domain Objects
+
+You will model:
+
+### Dispute
+
+* id
+* reason
+* amount
+* deadline
+* status
+
+### Transaction
+
+* payment info
+* risk signals
+
+### Evidence
+
+* documents
+* delivery proof
+* logs
+
+### Decision
+
+* fight or accept
+* confidence
+* explanation
+
+---
+
+# 🤖 5. Agent Responsibilities
+
+### Orchestrator Agent
+
+Controls flow
+
+### Sub-agents:
+
+1️⃣ Dispute classifier
+2️⃣ Data gathering agent
+3️⃣ Evidence builder
+4️⃣ Decision agent
+5️⃣ Submission agent
+6️⃣ Outcome tracker
+
+---
+
+# 📊 6. Data Inputs (MVP minimum)
+
+From Stripe:
+
+• transaction
+• dispute reason
+• deadlines
+• amount
+
+From merchant:
+
+• order info
+• shipping proof
+• customer history
+
+---
+
+# 🛠 7. Build Phases (realistic timeline)
+
+---
+
+## 🗓 Week 1 — Foundations
+
+✅ Repo setup
+✅ FastAPI skeleton
+✅ Postgres models
+✅ Stripe API connection
+✅ Basic UI scaffold
+
+---
+
+## 🗓 Week 2 — Agent workflow
+
+✅ LangGraph orchestrator
+✅ Classification agent
+✅ Evidence collection logic
+✅ Decision agent
+✅ Store results
+
+---
+
+## 🗓 Week 3 — Automation
+
+✅ Evidence formatting
+✅ Stripe dispute submission
+✅ Status polling
+✅ Error handling
+
+---
+
+## 🗓 Week 4 — Polish & testing
+
+✅ Traces & logging
+✅ Test scenarios
+✅ Dashboard views
+✅ Edge cases
+
+---
+
+# 🚀 8. Deployment
+
+### MVP infra on Railway:
+
+• API service
+• worker service (agents)
+• Postgres
+• Redis
+
+Hook Stripe webhooks → orchestrator.
+
+---
+
+# 📈 9. Early Go-To-Market
+
+### Offer:
+
+“Free recovery for first 10 disputes”
+
+### Channels:
+
+• Shopify merchants
+• Stripe communities
+• cold outreach
+
+Collect feedback fast.
+
+---
+
+# 💰 10. Monetization
+
+Start with:
+
+• % of recovered amount
+or
+• per dispute
+
+Add subscriptions later.
+
+---
+
+# 🧭 11. When to scale
+
+After:
+
+✔ 5–10 paying merchants
+✔ consistent recoveries
+✔ stable workflows
+
+Then:
+
+• more processors
+• more dispute types
+• enterprise features
+
+---
+
+# 🧠 Final architecture view (simple)
+
+```
+Stripe webhook
+   ↓
+FastAPI endpoint
+   ↓
+LangGraph workflow
+   ↓
+Agents process dispute
+   ↓
+Evidence built
+   ↓
+Submitted to Stripe
+   ↓
+Results stored
+   ↓
+UI shows progress
+```
+
+---
+
+# 🏁 Key principles (follow these and you’ll win)
+
+✅ Narrow scope
+✅ Automate end-to-end
+✅ Measure recovered money
+✅ Improve agents iteratively
+✅ Don’t overbuild infra
+
+---
+
+If you’d like next, I can:
+
+✅ Provide folder structure
+✅ Example LangGraph workflow code
+✅ Database schema
+✅ Stripe dispute field mapping
+✅ Testing framework for agents
+
+Just tell me which part you want to deep dive into first 👇
